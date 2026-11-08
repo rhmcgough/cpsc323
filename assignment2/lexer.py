@@ -1,4 +1,4 @@
-# main.py
+# lexer.py
 # Ryan McGough
 
 import sys
@@ -176,7 +176,9 @@ class FSM():
                 # Catching "!=" before checking the rest of TWO_CHARACTER_OPERATORS
                 # I have to build a case that checks if its a comment or the operator
                 # anyway, so may as well build an early escape here. 
-                if text[start:position] in TWO_CHARACTER_OPERATORS:
+                before = text[:start].rstrip()
+                after = before != "" and (before[-1].isalnum() or before[-1] in "_)")
+                if text[start:position] in TWO_CHARACTER_OPERATORS and after:
                     lexeme = text[start : position]
                     token_type = "Operator"
 

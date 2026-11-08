@@ -1,15 +1,20 @@
 Token: Keyword     Lexeme: function
      <Rat26F> -> <Opt Function Definitions> @ <Opt Declaration List> @ <Statement List>
+     <Opt Function Definitions> -> <Function Definitions>
+     <Function Definitions> -> <Function> <Function Definitions Prime>
      <Function> -> function <Identifier> ( <Opt Parameter List> ) <Opt Declaration List> <Body>
 Token: Identifier  Lexeme: power
 Token: Separator   Lexeme: (
 Token: Identifier  Lexeme: x
+     <Opt Parameter List> -> <Parameter List>
+     <Parameter List> -> <Parameter> <Parameter List Prime>
      <Parameter> -> <IDs> <Qualifier>
      <IDs> -> <Identifier> <IDs Prime>
 Token: Keyword     Lexeme: real
      <IDs Prime> -> <Empty>
      <Qualifier> -> real
 Token: Separator   Lexeme: ,
+     <Parameter List Prime> -> , <Parameter List>
 Token: Identifier  Lexeme: y
      <Parameter> -> <IDs> <Qualifier>
      <IDs> -> <Identifier> <IDs Prime>
@@ -17,6 +22,7 @@ Token: Keyword     Lexeme: integer
      <IDs Prime> -> <Empty>
      <Qualifier> -> integer
 Token: Separator   Lexeme: ,
+     <Parameter List Prime> -> , <Parameter List>
 Token: Identifier  Lexeme: result
      <Parameter> -> <IDs> <Qualifier>
      <IDs> -> <Identifier> <IDs Prime>
@@ -24,6 +30,7 @@ Token: Keyword     Lexeme: real
      <IDs Prime> -> <Empty>
      <Qualifier> -> real
 Token: Separator   Lexeme: )
+     <Parameter List Prime> -> <Empty>
 Token: Separator   Lexeme: {
      <Opt Declaration List> -> <Empty>
      <Body> -> { <Statement List> }
@@ -37,8 +44,9 @@ Token: Identifier  Lexeme: y
      <Expression> -> <Term> <Expression Prime>
      <Term> -> <Factor> <Term Prime>
      <Factor> -> <Primary>
+     <Primary> -> <Identifier> <Primary Prime>
 Token: Operator    Lexeme: !=
-     <Primary> -> <Identifier>
+     <Primary Prime> -> <Empty>
      <Term Prime> -> <Empty>
      <Expression Prime> -> <Empty>
      <Relop> -> !=
@@ -63,8 +71,9 @@ Token: Identifier  Lexeme: y
      <Expression> -> <Term> <Expression Prime>
      <Term> -> <Factor> <Term Prime>
      <Factor> -> <Primary>
+     <Primary> -> <Identifier> <Primary Prime>
 Token: Operator    Lexeme: <
-     <Primary> -> <Identifier>
+     <Primary Prime> -> <Empty>
      <Term Prime> -> <Empty>
      <Expression Prime> -> <Empty>
      <Relop> -> <
@@ -88,13 +97,15 @@ Token: Identifier  Lexeme: result
      <Expression> -> <Term> <Expression Prime>
      <Term> -> <Factor> <Term Prime>
      <Factor> -> <Primary>
+     <Primary> -> <Identifier> <Primary Prime>
 Token: Operator    Lexeme: /
-     <Primary> -> <Identifier>
+     <Primary Prime> -> <Empty>
      <Term Prime> -> / <Factor> <Term Prime>
 Token: Identifier  Lexeme: x
      <Factor> -> <Primary>
+     <Primary> -> <Identifier> <Primary Prime>
 Token: Separator   Lexeme: ;
-     <Primary> -> <Identifier>
+     <Primary Prime> -> <Empty>
      <Term Prime> -> <Empty>
      <Expression Prime> -> <Empty>
 Token: Identifier  Lexeme: y
@@ -105,8 +116,9 @@ Token: Identifier  Lexeme: y
      <Expression> -> <Term> <Expression Prime>
      <Term> -> <Factor> <Term Prime>
      <Factor> -> <Primary>
+     <Primary> -> <Identifier> <Primary Prime>
 Token: Operator    Lexeme: +
-     <Primary> -> <Identifier>
+     <Primary Prime> -> <Empty>
      <Term Prime> -> <Empty>
      <Expression Prime> -> + <Term> <Expression Prime>
 Token: Integer     Lexeme: 1
@@ -132,13 +144,15 @@ Token: Identifier  Lexeme: result
      <Expression> -> <Term> <Expression Prime>
      <Term> -> <Factor> <Term Prime>
      <Factor> -> <Primary>
+     <Primary> -> <Identifier> <Primary Prime>
 Token: Operator    Lexeme: *
-     <Primary> -> <Identifier>
+     <Primary Prime> -> <Empty>
      <Term Prime> -> * <Factor> <Term Prime>
 Token: Identifier  Lexeme: x
      <Factor> -> <Primary>
+     <Primary> -> <Identifier> <Primary Prime>
 Token: Separator   Lexeme: ;
-     <Primary> -> <Identifier>
+     <Primary Prime> -> <Empty>
      <Term Prime> -> <Empty>
      <Expression Prime> -> <Empty>
 Token: Identifier  Lexeme: y
@@ -149,8 +163,9 @@ Token: Identifier  Lexeme: y
      <Expression> -> <Term> <Expression Prime>
      <Term> -> <Factor> <Term Prime>
      <Factor> -> <Primary>
+     <Primary> -> <Identifier> <Primary Prime>
 Token: Operator    Lexeme: -
-     <Primary> -> <Identifier>
+     <Primary Prime> -> <Empty>
      <Term Prime> -> <Empty>
      <Expression Prime> -> - <Term> <Expression Prime>
 Token: Integer     Lexeme: 1
@@ -172,14 +187,18 @@ Token: Identifier  Lexeme: result
      <Expression> -> <Term> <Expression Prime>
      <Term> -> <Factor> <Term Prime>
      <Factor> -> <Primary>
+     <Primary> -> <Identifier> <Primary Prime>
 Token: Separator   Lexeme: ;
-     <Primary> -> <Identifier>
+     <Primary Prime> -> <Empty>
      <Term Prime> -> <Empty>
      <Expression Prime> -> <Empty>
 Token: Separator   Lexeme: }
      <Statement List Prime> -> <Empty>
 Token: Separator   Lexeme: @
+     <Function Definitions Prime> -> <Empty>
 Token: Keyword     Lexeme: integer
+     <Opt Declaration List> -> <Declaration List>
+     <Declaration List> -> <Declaration> ; <Declaration List Prime>
      <Declaration> -> <Qualifier> <IDs>
      <Qualifier> -> integer
 Token: Identifier  Lexeme: y
@@ -187,6 +206,8 @@ Token: Identifier  Lexeme: y
 Token: Separator   Lexeme: ;
      <IDs Prime> -> <Empty>
 Token: Keyword     Lexeme: real
+     <Declaration List Prime> -> <Declaration List>
+     <Declaration List> -> <Declaration> ; <Declaration List Prime>
      <Declaration> -> <Qualifier> <IDs>
      <Qualifier> -> real
 Token: Identifier  Lexeme: x
@@ -194,6 +215,8 @@ Token: Identifier  Lexeme: x
 Token: Separator   Lexeme: ;
      <IDs Prime> -> <Empty>
 Token: Keyword     Lexeme: real
+     <Declaration List Prime> -> <Declaration List>
+     <Declaration List> -> <Declaration> ; <Declaration List Prime>
      <Declaration> -> <Qualifier> <IDs>
      <Qualifier> -> real
 Token: Identifier  Lexeme: result
@@ -201,6 +224,7 @@ Token: Identifier  Lexeme: result
 Token: Separator   Lexeme: ;
      <IDs Prime> -> <Empty>
 Token: Separator   Lexeme: @
+     <Declaration List Prime> -> <Empty>
 Token: Keyword     Lexeme: get
      <Statement List> -> <Statement> <Statement List Prime>
      <Statement> -> <Scan>
@@ -222,8 +246,9 @@ Token: Identifier  Lexeme: power
      <Expression> -> <Term> <Expression Prime>
      <Term> -> <Factor> <Term Prime>
      <Factor> -> <Primary>
+     <Primary> -> <Identifier> <Primary Prime>
 Token: Separator   Lexeme: (
-     <Primary> -> <Identifier> ( <IDs> )
+     <Primary Prime> -> ( <IDs> )
 Token: Identifier  Lexeme: x
      <IDs> -> <Identifier> <IDs Prime>
 Token: Separator   Lexeme: ,

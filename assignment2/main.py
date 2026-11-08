@@ -11,7 +11,7 @@ token_type = ""                         # current token type
 lexeme = ""                             # current lexeme
 line = 1                                # current line number
 prev_lexeme = ""                        # last token read (for error messages)
-prev_line = 1                           # line of the last token# current line number
+prev_line = 1                           # line of the last token
 out = None                              # output file
 
 
@@ -49,8 +49,10 @@ def error(expected):
     elif token_type == "EOF":
         msg = "Syntax error: file ended too early, expected " + expected + " after '" + prev_lexeme + "' (line " + str(prev_line) + ")"
     else:
-        msg = ("Syntax error at line " + str(line) + ": expected " + expected + " after '" + prev_lexeme
-               + "' (line " + str(prev_line) + ") but found " + token_type + " '" + lexeme + "'")
+        msg = "Syntax error at line " + str(line) + ": expected " + expected
+        if prev_lexeme != "":
+            msg += " after '" + prev_lexeme + "' (line " + str(prev_line) + ")"
+        msg += " but found " + token_type + " '" + lexeme + "'"
     out.write("\n" + msg + "\n")
     out.close()
     print(msg)
@@ -83,8 +85,17 @@ def is_statement():
 # R1. <Rat26F> -> <Opt Function Definitions> @ <Opt Declaration List> @ <Statement List>
 def rat26f():
     rule("<Rat26F> -> <Opt Function Definitions> @ <Opt Declaration List> @ <Statement List>")
+    if is_("function"):
+        rule("<Opt Function Definitions> -> <Function Definitions>")
+    else:
+        rule("<Opt Function Definitions> -> <Empty>")
     while is_("function"):
+        rule("<Function Definitions> -> <Function> <Function Definitions Prime>")
         function_def()
+        if is_("function"):
+            rule("<Function Definitions Prime> -> <Function Definitions>")
+        else:
+            rule("<Function Definitions Prime> -> <Empty>")
     match("@")
     declaration_list()
     match("@")
@@ -100,10 +111,16 @@ def function_def():
     match("Identifier")
     match("(")
     if is_("Identifier"):
+        rule("<Opt Parameter List> -> <Parameter List>")
+        rule("<Parameter List> -> <Parameter> <Parameter List Prime>")
         parameter()
         while is_(","):
+            rule("<Parameter List Prime> -> , <Parameter List>")
             match(",")
             parameter()
+        rule("<Parameter List Prime> -> <Empty>")
+    else:
+        rule("<Opt Parameter List> -> <Empty>")
     match(")")
     declaration_list()
     rule("<Body> -> { <Statement List> }")
@@ -127,13 +144,20 @@ def qualifier():
 
 # R10-R12. <Opt Declaration List>: zero or more "<Qualifier> <IDs> ;"
 def declaration_list():
-    if not is_qualifier():
+    if is_qualifier():
+        rule("<Opt Declaration List> -> <Declaration List>")
+    else:
         rule("<Opt Declaration List> -> <Empty>")
     while is_qualifier():
+        rule("<Declaration List> -> <Declaration> ; <Declaration List Prime>")
         rule("<Declaration> -> <Qualifier> <IDs>")
         qualifier()
         ids()
         match(";")
+        if is_qualifier():
+            rule("<Declaration List Prime> -> <Declaration List>")
+        else:
+            rule("<Declaration List Prime> -> <Empty>")
  
 # R13. <IDs> -> <Identifier> <IDs Prime>,  <IDs Prime> -> , <IDs> | <Empty>
 def ids():
@@ -261,14 +285,15 @@ def factor():
         rule("<Factor> -> <Primary>")
  
     if is_("Identifier"):
+        rule("<Primary> -> <Identifier> <Primary Prime>")
         next_token()
         if is_("("):
-            rule("<Primary> -> <Identifier> ( <IDs> )")
+            rule("<Primary Prime> -> ( <IDs> )")
             match("(")
             ids()
             match(")")
         else:
-            rule("<Primary> -> <Identifier>")
+            rule("<Primary Prime> -> <Empty>")
     elif is_("Integer") or is_("Real") or is_("true") or is_("false"):
         rule("<Primary> -> " + lexeme)
         next_token()
@@ -302,4 +327,5 @@ def main():
     print("No syntax errors. Output written to " + out_name)
  
  
-main()
+if __name__ == "__main__":
+    main()
