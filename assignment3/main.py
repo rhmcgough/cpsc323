@@ -8,18 +8,14 @@ pos = 0                                 # where the lexer reads next
 token_type = ""                         # current token type
 lexeme = ""                             # current lexeme
 line = 1                                # current line number
-prev_lexeme = ""                        # last token read (for error messages)
-prev_line = 1                           # line of the last token
 out = None                              # output file
 
 symbol_table = []                       # each entry: [lexeme, memory address, type]
 memory_address = 10000                  # next free memory address
 
-MAX_INSTR = 1000                        # instruction table holds at least 1000 instructions
-instr_table = []                        # each entry: [address, op, operand]
-instr_address = 1                       # address of the next instruction (starts at 1)
-jump_stack = []                         # addresses of JUMPZ waiting for back patching
-return_jumps = []                       # addresses of JUMPs made by "return;" (patched at the end)
+instr_table = []         # each entry is [address, op, operand]
+instr_address = 1        # address of the next instruction
+jump_stack = []          # JUMPZ addresses waiting for back patch
 
 
 # ============================================================
@@ -61,19 +57,21 @@ def semantic_error(msg, at_line):
 
 # Get the next token (skip comments)
 def next_token():
-    global pos, token_type, lexeme, line, prev_lexeme, prev_line
-    prev_lexeme = lexeme
-    prev_line = line
+    global pos, token_type, lexeme, line
     tok, pos = lexer(source, pos)
     while tok is not None and tok.token == "Comment":
         tok, pos = lexer(source, pos)
     if tok is None:
         token_type = "EOF"
         lexeme = "EOF"
-        return
-    token_type = tok.token
-    lexeme = tok.lexeme
-    line = tok.line
+    else:
+        token_type = tok.token
+        lexeme = tok.lexeme
+        line = tok.line
+        if token_type == "Unknown":
+            error("invalid token '" + lexeme + "'")
+        if token_type == "Unclosed Comment":
+            error("comment is never closed with '!'")
 
 
 # True if current token is this type (Identifier...) or this lexeme (if, ;, +...)
