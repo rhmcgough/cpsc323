@@ -144,38 +144,34 @@ def print_instr_table():
 # <Rat26F> -> @ <Opt Declaration List> @ <Statement List>
 def rat26f():
     if is_("function"):
-        semantic_error("function definitions are not allowed in simplified Rat26F", line)
+        error("functions are not allowed")
     match("@")
     declaration_list()
     match("@")
     statement_list()
     if token_type != "EOF":
-        error("end of file")
-    if len(return_jumps) > 0:
-        for addr in return_jumps:
-            instr_table[addr - 1][2] = instr_address
-        gen_instr("LABEL", None)
+        error("expected end of file but found '" + lexeme + "'")
 
 
-# <Opt Declaration List>: zero or more "<Qualifier> <IDs> ;"
+# <Declaration List>: zero or more "integer a, b;" or "boolean c;"
 def declaration_list():
     while is_("integer") or is_("boolean") or is_("real"):
         if is_("real"):
-            semantic_error("type 'real' is not allowed in simplified Rat26F", line)
+            error("type real is not allowed")
         id_type = lexeme.lower()
         next_token()
         declare_id(id_type)
         while is_(","):
-            match(",")
+            next_token()
             declare_id(id_type)
         match(";")
 
 
-# Put one declared identifier into the symbol table
+# Put one identifier from a declaration into the symbol table
 def declare_id(id_type):
     if not is_("Identifier"):
-        error("an Identifier")
-    insert(lexeme, id_type, line)
+        error("expected Identifier but found '" + lexeme + "'")
+    insert(lexeme, id_type)
     next_token()
 
 
