@@ -117,26 +117,24 @@ def print_symbol_table():
 # Add one instruction to the table
 def gen_instr(op, oprnd):
     global instr_address
-    if instr_address > MAX_INSTR:
-        stop("Error: program needs more than " + str(MAX_INSTR) + " instructions")
+    if instr_address > 1000:
+        error("more than 1000 instructions")
     instr_table.append([instr_address, op, oprnd])
     instr_address = instr_address + 1
 
-
-# Fill in the jump target of the last JUMPZ waiting on the jump stack
+# Give the last waiting JUMPZ its jump address
 def back_patch(jump_addr):
     addr = jump_stack.pop()
     instr_table[addr - 1][2] = jump_addr
 
-
-# Print all instructions in the table (skip empty operands)
+# Print every instruction in the table
 def print_instr_table():
     out.write("Assembly Code Listing\n\n")
     for instr in instr_table:
-        if instr[2] is None:
-            out.write(str(instr[0]).ljust(5) + instr[1] + "\n")
+        if instr[2] == "":
+            out.write(str(instr[0]) + "\t" + instr[1] + "\n")
         else:
-            out.write(str(instr[0]).ljust(5) + instr[1].ljust(7) + str(instr[2]) + "\n")
+            out.write(str(instr[0]) + "\t" + instr[1] + "\t" + str(instr[2]) + "\n")
 
 
 # ============================================================
