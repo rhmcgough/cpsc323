@@ -1,0 +1,11 @@
+Token: Keyword     Lexeme: function
+     <Rat26F> -> <Opt Function Definitions> @ <Opt Declaration List> @ <Statement List>
+     <Opt Function Definitions> -> <Function Definitions>
+     <Function Definitions> -> <Function> <Function Definitions Prime>
+     <Function> -> function <Identifier> ( <Opt Parameter List> ) <Opt Declaration List> <Body>
+Token: Identifier  Lexeme: squareRoot
+Token: Separator   Lexeme: (
+Token: Keyword     Lexeme: real
+     <Opt Parameter List> -> <Empty>
+
+Error at line 3: expected ')' but found Keyword 'real'
