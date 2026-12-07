@@ -204,6 +204,18 @@ def statement():
     else:
         error("expected a statement but found '" + lexeme + "'")
 
+# <Assign> -> id = <Expression> ;
+def assign():
+    name = lexeme
+    address = get_address(name)
+    next_token()
+    match("=")
+    expr_type = expression()
+    if expr_type != get_type(name):
+        error("cannot assign " + expr_type + " to " + get_type(name) + " '" + name + "'")
+    gen_instr("POPM", address)
+    match(";")
+
 # <If> -> if ( <Condition> ) <Statement> fi   or   ... else <Statement> fi
 def if_statement():
     next_token()
@@ -225,28 +237,46 @@ def if_statement():
         gen_instr("LABEL", "")
     match("fi")
 
-# Read one value from input and store it in an identifier: STDIN, POPM
-def read_id():
-    if not is_("Identifier"):
-        error("an Identifier")
-    gen_instr("STDIN", None)
-    gen_instr("POPM", get_address(lexeme, line))
+# <Print> -> put ( <Expression> ) ;
+def put_statement():
     next_token()
+    match("(")
+    expression()
+    gen_instr("STDOUT", "")
+    match(")")
+    match(";")
 
+# <Scan> -> get ( id, id, ... ) ;
+def get_statement():
+    next_token()
+    match("(")
+    read_id()
+    while is_(","):
+        next_token()
+        read_id()
+    match(")")
+    match(";")
 
-# <While> -> while ( <Condition> ) <Statement>   with LABEL, JUMP back, back patch JUMPZ
+# <While> -> while ( <Condition> ) <Statement>
 def while_statement():
-    addr = instr_address
-    gen_instr("LABEL", None)
-    match("while")
+    start = instr_address                  # loop starts here
+    gen_instr("LABEL", "")
+    next_token()
     match("(")
     condition()
     match(")")
     statement()
-    gen_instr("JUMP", addr)
-    back_patch(instr_address)
+    gen_instr("JUMP", start)               # go back to the condition
+    back_patch(instr_address)              # false condition leaves the loop
 
 
+# Read one input value into an identifier
+def read_id():
+    if not is_("Identifier"):
+        error("expected Identifier but found '" + lexeme + "'")
+    gen_instr("STDIN", "")
+    gen_instr("POPM", get_address(lexeme))
+    next_token()
 # <Condition> -> <Expression> <Relop> <Expression>   then compare and JUMPZ
 def condition():
     left_type = expression()
