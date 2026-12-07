@@ -277,99 +277,85 @@ def read_id():
     gen_instr("STDIN", "")
     gen_instr("POPM", get_address(lexeme))
     next_token()
-# <Condition> -> <Expression> <Relop> <Expression>   then compare and JUMPZ
-def condition():
-    left_type = expression()
-    op = lexeme
-    op_line = line
-    if op not in ["==", "!=", ">", "<", "<=", ">="]:
-        error("a relational operator")
-    next_token()
-    right_type = expression()
 
-    if left_type != right_type:
-        semantic_error("cannot compare " + left_type + " with " + right_type, op_line)
-    if left_type == "boolean" and op not in ["==", "!="]:
-        semantic_error("booleans can only be compared with == or !=", op_line)
+# <Condition> -> <Expression> <Relop> <Expression>
+def condition():
+    left = expression()
+    op = lexeme
+    if op != "<" and op != ">" and op != "==" and op != "!=" and op != "<=" and op != ">=":
+        error("expected a relational operator but found '" + lexeme + "'")
+    next_token()
+    right = expression()
+
+    if left != right:
+        error("cannot compare " + left + " with " + right)
+    if left == "boolean" and op != "==" and op != "!=":
+        error("booleans can only use == or !=")
 
     if op == "<":
-        gen_instr("LES", None)
+        gen_instr("LES", "")
     elif op == ">":
-        gen_instr("GRT", None)
+        gen_instr("GRT", "")
     elif op == "==":
-        gen_instr("EQU", None)
+        gen_instr("EQU", "")
     elif op == "!=":
-        gen_instr("NEQ", None)
+        gen_instr("NEQ", "")
     elif op == ">=":
-        gen_instr("GEQ", None)
+        gen_instr("GEQ", "")
     else:
-        gen_instr("LEQ", None)
-    jump_stack.append(instr_address)
-    gen_instr("JUMPZ", None)
+        gen_instr("LEQ", "")
+    jump_stack.append(instr_address)       # remember JUMPZ to back patch later
+    gen_instr("JUMPZ", "")
 
 
-# Check that both sides of + - * / are integers
-def check_arithmetic(left_type, right_type, op, op_line):
-    if left_type != "integer" or right_type != "integer":
-        semantic_error("arithmetic '" + op + "' is only allowed on integers (found " + left_type + " and " + right_type + ")", op_line)
-
-
-# <Expression> -> <Term> <Expression Prime>   returns the type
+# <Expression> -> <Term> { + <Term> | - <Term> }, returns the type
 def expression():
-    left_type = term()
+    left = term()
     while is_("+") or is_("-"):
         op = lexeme
-        op_line = line
         next_token()
-        right_type = term()
-        check_arithmetic(left_type, right_type, op, op_line)
+        right = term()
+        if left != "integer" or right != "integer":
+            error("'" + op + "' is only allowed on integers")
         if op == "+":
-            gen_instr("ADD", None)
+            gen_instr("ADD", "")
         else:
-            gen_instr("SUB", None)
-    return left_type
+            gen_instr("SUB", "")
+    return left
 
 
-# <Term> -> <Factor> <Term Prime>   returns the type
+# <Term> -> <Factor> { * <Factor> | / <Factor> }, returns the type
 def term():
-    left_type = factor()
+    left = factor()
     while is_("*") or is_("/"):
         op = lexeme
-        op_line = line
         next_token()
-        right_type = factor()
-        check_arithmetic(left_type, right_type, op, op_line)
+        right = factor()
+        if left != "integer" or right != "integer":
+            error("'" + op + "' is only allowed on integers")
         if op == "*":
-            gen_instr("MUL", None)
+            gen_instr("MUL", "")
         else:
-            gen_instr("DIV", None)
-    return left_type
+            gen_instr("DIV", "")
+    return left
 
 
-# <Factor> -> - <Primary> | <Primary>   (-x is done as 0 - x)   returns the type
+# <Factor> -> - <Factor> | id | integer | true | false | ( <Expression> ), returns the type
 def factor():
     if is_("-"):
-        minus_line = line
         next_token()
-        gen_instr("PUSHI", 0)
-        primary_type = primary()
-        if primary_type != "integer":
-            semantic_error("unary '-' is only allowed on integers (found " + primary_type + ")", minus_line)
-        gen_instr("SUB", None)
+        gen_instr("PUSHI", 0)              # -x is done as 0 - x
+        if factor() != "integer":
+            error("'-' is only allowed on integers")
+        gen_instr("SUB", "")
         return "integer"
-    return primary()
-
-
-# <Primary> -> <Identifier> | <Integer> | ( <Expression> ) | true | false   returns the type
-def primary():
-    if is_("Identifier"):
+    elif is_("Identifier"):
         name = lexeme
-        name_line = line
-        gen_instr("PUSHM", get_address(name, name_line))
+        gen_instr("PUSHM", get_address(name))
         next_token()
         if is_("("):
-            semantic_error("function call '" + name + "(...)' is not allowed in simplified Rat26F", name_line)
-        return get_type(name, name_line)
+            error("function calls are not allowed")
+        return get_type(name)
     elif is_("Integer"):
         gen_instr("PUSHI", int(lexeme))
         next_token()
@@ -383,14 +369,14 @@ def primary():
         next_token()
         return "boolean"
     elif is_("Real"):
-        semantic_error("real number '" + lexeme + "' is not allowed in simplified Rat26F", line)
+        error("real numbers are not allowed")
     elif is_("("):
-        match("(")
+        next_token()
         expr_type = expression()
         match(")")
         return expr_type
     else:
-        error("an Identifier, Integer, true, false or '('")
+        error("expected an expression but found '" + lexeme + "'")
 
 
 # Read the file, parse it, print the assembly code and the symbol table
