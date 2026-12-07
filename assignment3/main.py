@@ -175,31 +175,34 @@ def declare_id(id_type):
     next_token()
 
 
-# <Statement List> -> <Statement> <Statement List Prime>
+# <Statement List>: one or more statements
 def statement_list():
     statement()
-    while is_statement():
+    while is_("Identifier") or is_("{") or is_("if") or is_("put") or is_("get") or is_("while"):
         statement()
 
 
-# <Statement> -> <Compound> | <Assign> | <If> | <Return> | <Print> | <Scan> | <While>
+
+# <Statement>: pick the statement by its first token
 def statement():
     if is_("{"):
-        compound()
+        next_token()
+        statement_list()
+        match("}")
     elif is_("Identifier"):
         assign()
     elif is_("if"):
         if_statement()
-    elif is_("return"):
-        return_statement()
     elif is_("put"):
         put_statement()
     elif is_("get"):
         get_statement()
     elif is_("while"):
         while_statement()
+    elif is_("return"):
+        error("return is not allowed (no functions)")
     else:
-        error("a statement")
+        error("expected a statement but found '" + lexeme + "'")
 
 
 # <Compound> -> { <Statement List> }
