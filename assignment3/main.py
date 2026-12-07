@@ -66,11 +66,6 @@ def match(x):
     else:
         error("expected " + x + " but found '" + lexeme + "'")
 
-# True if current token can start a statement
-def is_statement():
-    return is_("Identifier") or is_("{") or is_("if") or is_("return") or is_("put") or is_("get") or is_("while")
-
-
 # ============================================================
 # Part 1: Symbol table
 # ============================================================
@@ -83,37 +78,36 @@ def lookup(name):
     return -1
 
 
-# Insert a new identifier (error if it is already declared)
-def insert(name, id_type, at_line):
+# Add a new identifier to the table
+def insert(name, id_type):
     global memory_address
     if lookup(name) != -1:
-        semantic_error("identifier '" + name + "' is already declared", at_line)
+        error("identifier '" + name + "' is already declared")
     symbol_table.append([name, memory_address, id_type])
     memory_address = memory_address + 1
 
 
-# Return the memory address of an identifier (error if it is not declared)
-def get_address(name, at_line):
+# Return the memory address of an identifier
+def get_address(name):
     i = lookup(name)
     if i == -1:
-        semantic_error("identifier '" + name + "' is used but not declared", at_line)
+        error("identifier '" + name + "' is not declared")
     return symbol_table[i][1]
 
 
-# Return the type of an identifier (error if it is not declared)
-def get_type(name, at_line):
+# Return the type of an identifier
+def get_type(name):
     i = lookup(name)
     if i == -1:
-        semantic_error("identifier '" + name + "' is used but not declared", at_line)
+        error("identifier '" + name + "' is not declared")
     return symbol_table[i][2]
 
-
-# Print all identifiers in the table
+# Print every identifier in the table
 def print_symbol_table():
     out.write("\nSymbol Table\n\n")
-    out.write("Identifier".ljust(15) + "MemoryLocation".ljust(17) + "Type\n")
+    out.write("Identifier\tMemoryLocation\tType\n")
     for entry in symbol_table:
-        out.write(entry[0].ljust(15) + str(entry[1]).ljust(17) + entry[2] + "\n")
+        out.write(entry[0] + "\t\t" + str(entry[1]) + "\t\t" + entry[2] + "\n")
 
 
 # ============================================================
