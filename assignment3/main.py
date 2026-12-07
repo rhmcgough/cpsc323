@@ -31,26 +31,6 @@ def error(msg):
     sys.exit(1)
 
 
-# Syntax error: the current token is not what the grammar expects
-def error(expected):
-    if token_type == "Unclosed Comment":
-        stop("Lexical error at line " + str(line) + ": comment starts with '!' but is never closed")
-    elif token_type == "Unknown":
-        stop("Lexical error at line " + str(line) + ": invalid token '" + lexeme + "'")
-    elif token_type == "EOF" and prev_lexeme == "":
-        stop("Syntax error: the file is empty, expected " + expected)
-    elif token_type == "EOF":
-        stop("Syntax error: file ended too early, expected " + expected + " after '" + prev_lexeme + "' (line " + str(prev_line) + ")")
-    else:
-        stop("Syntax error at line " + str(line) + ": expected " + expected + " after '" + prev_lexeme
-             + "' (line " + str(prev_line) + ") but found " + token_type + " '" + lexeme + "'")
-
-
-# Semantic error: undeclared / redeclared identifier or type mismatch
-def semantic_error(msg, at_line):
-    stop("Semantic error at line " + str(at_line) + ": " + msg)
-
-
 # ============================================================
 # Token helpers
 # ============================================================
@@ -79,15 +59,12 @@ def is_(x):
     return token_type == x or lexeme.lower() == x
 
 
-# Check the current token, then move to the next one
+# Check the current token is x, then read the next token
 def match(x):
     if is_(x):
         next_token()
-    elif x == "Identifier":
-        error("an Identifier")
     else:
-        error("'" + x + "'")
-
+        error("expected " + x + " but found '" + lexeme + "'")
 
 # True if current token can start a statement
 def is_statement():
