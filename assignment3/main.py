@@ -1,5 +1,7 @@
 # main.py - CPSC 323 Assignment 3: Symbol Table + Assembly Code Generation for Simplified Rat26F
 # Simplified Rat26F: no function definitions, no "real" type
+# Hoang Nguyen
+
 import sys
 from lexer import lexer
 
