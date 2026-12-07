@@ -204,81 +204,26 @@ def statement():
     else:
         error("expected a statement but found '" + lexeme + "'")
 
-
-# <Compound> -> { <Statement List> }
-def compound():
-    match("{")
-    statement_list()
-    match("}")
-
-
-# <Assign> -> <Identifier> = <Expression> ;   then POPM address
-def assign():
-    save = lexeme
-    save_line = line
-    address = get_address(save, save_line)
-    match("Identifier")
-    match("=")
-    expr_type = expression()
-    if expr_type != get_type(save, save_line):
-        semantic_error("cannot assign " + expr_type + " to " + get_type(save, save_line) + " variable '" + save + "'", save_line)
-    gen_instr("POPM", address)
-    match(";")
-
-
-# <If> -> if ( <Condition> ) <Statement> fi | if ( <Condition> ) <Statement> else <Statement> fi
+# <If> -> if ( <Condition> ) <Statement> fi   or   ... else <Statement> fi
 def if_statement():
-    match("if")
+    next_token()
     match("(")
     condition()
     match(")")
     statement()
     if is_("else"):
-        jump_addr = instr_address
-        gen_instr("JUMP", None)
-        back_patch(instr_address)
-        gen_instr("LABEL", None)
-        match("else")
+        jump_addr = instr_address          # JUMP over the else part
+        gen_instr("JUMP", "")
+        back_patch(instr_address)          # false condition goes to the else part
+        gen_instr("LABEL", "")
+        next_token()
         statement()
         instr_table[jump_addr - 1][2] = instr_address
-        gen_instr("LABEL", None)
+        gen_instr("LABEL", "")
     else:
-        back_patch(instr_address)
-        gen_instr("LABEL", None)
+        back_patch(instr_address)          # false condition skips the statement
+        gen_instr("LABEL", "")
     match("fi")
-
-
-# <Return> -> return ;   jumps to the end of the program (no functions, so no return value)
-def return_statement():
-    match("return")
-    if not is_(";"):
-        semantic_error("return with a value is not allowed (no functions in simplified Rat26F)", line)
-    return_jumps.append(instr_address)
-    gen_instr("JUMP", None)
-    match(";")
-
-
-# <Print> -> put ( <Expression> ) ;   then STDOUT
-def put_statement():
-    match("put")
-    match("(")
-    expression()
-    gen_instr("STDOUT", None)
-    match(")")
-    match(";")
-
-
-# <Scan> -> get ( <IDs> ) ;   STDIN and POPM for each identifier
-def get_statement():
-    match("get")
-    match("(")
-    read_id()
-    while is_(","):
-        match(",")
-        read_id()
-    match(")")
-    match(";")
-
 
 # Read one value from input and store it in an identifier: STDIN, POPM
 def read_id():
