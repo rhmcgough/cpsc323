@@ -27,7 +27,8 @@ return_jumps = []                       # addresses of JUMPs made by "return;" (
 # ============================================================
 
 # Write an error message to the output file and stop
-def stop(msg):
+def error(msg):
+    msg = "Error at line " + str(line) + ": " + msg
     out.write(msg + "\n")
     out.close()
     print(msg)
