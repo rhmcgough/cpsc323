@@ -1,0 +1,20 @@
+! if/else, nested while and every relational operator !
+@
+integer a, b, diff, i, j;
+@
+get (a, b);
+if (a > b) diff = a - b; else diff = b - a; fi
+put (diff);
+i = 0;
+while (i < 3) {
+	j = 0;
+	while (j <= i) {
+		put (i * 10 + j);
+		j = j + 1;
+	}
+	i = i + 1;
+}
+if (a >= b) put (a); fi
+if (a <= b) put (b); fi
+if (a == b) put (0); else put (1); fi
+if (a != b) put (1); fi

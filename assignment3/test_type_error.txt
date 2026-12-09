@@ -1,0 +1,9 @@
+! semantic error: arithmetic is not allowed on booleans !
+@
+integer count;
+boolean ok;
+@
+count = 0;
+ok = true;
+count = count + ok;
+put (count);

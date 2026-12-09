@@ -107,9 +107,10 @@ def get_type(name):
 # Print every identifier in the table
 def print_symbol_table():
     out.write("\nSymbol Table\n\n")
-    out.write("Identifier\tMemoryLocation\tType\n")
+    width = max([len("Identifier")] + [len(entry[0]) for entry in symbol_table]) + 2
+    out.write("Identifier".ljust(width) + "MemoryLocation  Type\n")
     for entry in symbol_table:
-        out.write(entry[0] + "\t\t" + str(entry[1]) + "\t\t" + entry[2] + "\n")
+        out.write(entry[0].ljust(width) + str(entry[1]).ljust(16) + entry[2] + "\n")
 
 
 # ============================================================
@@ -180,7 +181,7 @@ def declare_id(id_type):
 # <Statement List>: one or more statements
 def statement_list():
     statement()
-    while is_("Identifier") or is_("{") or is_("if") or is_("put") or is_("get") or is_("while"):
+    while is_("Identifier") or is_("{") or is_("if") or is_("put") or is_("get") or is_("while") or is_("return"):
         statement()
 
 

@@ -27,7 +27,7 @@ Assembly Code Listing
 
 Symbol Table
 
-Identifier	MemoryLocation	Type
-i		10000		integer
-max		10001		integer
-sum		10002		integer
+Identifier  MemoryLocation  Type
+i           10000           integer
+max         10001           integer
+sum         10002           integer
