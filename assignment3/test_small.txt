@@ -1,6 +1,0 @@
-! small program (under 10 lines): read two numbers and print the larger one !
-@
-integer a, b;
-@
-get (a, b);
-if (a > b) put (a); else put (b); fi
