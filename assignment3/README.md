@@ -26,10 +26,12 @@ python3 main.py <filename.txt>
 * Code generation: instructions are stored in a table (up to 1000, numbered from 1) and printed at the end. `if` and `while` use `JUMPZ` with back patching through a jump stack. Only the 18 instructions given in the assignment are used.
 
 ## Test Files
-* `test_small.txt` (6 lines), `test_boolean.txt` (15 lines), `test_if_while.txt` (20 lines), `test_big.txt` (31 lines): valid programs
-* `prof_sample.txt`: the sample program from the assignment
-* `test_type_error.txt`: a program with a type error, to show the error message
+* `test_type_error.txt` (9 lines): a program with a type error, to show the error message
+* `test_if_while.txt` (20 lines): if/else, nested while and every relational operator
+* `test_big.txt` (31 lines): countdown that counts even and odd numbers
 * Each `*_output.txt` file is the result of running `main.py` on the test file with the same name
+
+
 
 ## Contributors
 * Ryan McGough
