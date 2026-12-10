@@ -1,0 +1,31 @@
+! big program (over 21 lines): countdown that counts even and odd numbers !
+@
+integer n, i, evens, odds, half;
+boolean found;
+@
+get (n);
+evens = 0;
+odds = 0;
+found = false;
+i = n;
+while (i > 0)
+{
+	half = i / 2;
+	if (half * 2 == i)
+		evens = evens + 1;
+	else
+	{
+		odds = odds + 1;
+	}
+	fi
+	if (i != 3) put (i); fi
+	if (i <= 3)
+	{
+		if (i >= 3) found = true; fi
+	}
+	fi
+	i = i - 1;
+}
+put (evens);
+put (odds);
+if (found == true) put (-(evens - odds) * 10); fi

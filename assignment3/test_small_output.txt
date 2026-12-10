@@ -1,0 +1,23 @@
+Assembly Code Listing
+
+1	STDIN
+2	POPM	10000
+3	STDIN
+4	POPM	10001
+5	PUSHM	10000
+6	PUSHM	10001
+7	GRT
+8	JUMPZ	12
+9	PUSHM	10000
+10	STDOUT
+11	JUMP	15
+12	LABEL
+13	PUSHM	10001
+14	STDOUT
+15	LABEL
+
+Symbol Table
+
+Identifier  MemoryLocation  Type
+a           10000           integer
+b           10001           integer
